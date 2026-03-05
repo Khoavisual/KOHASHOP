@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOHA Rackets | Trang chủ</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS chung -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS riêng cho trang chủ */
+        .hero-section {
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--charcoal) 100%);
+            color: white;
+            padding: 4rem 5%;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero-section h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-section h1 span {
+            color: var(--leaf);
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            color: var(--soft-green);
+        }
+
+        /* TẦM NHÌN - SỨ MỆNH MỚI THÊM */
+        .vision-mission-section {
+            padding: 4rem 5%;
+            background: linear-gradient(135deg, var(--pure-white) 0%, var(--smoke) 100%);
+        }
+
+        .vision-mission-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .vision-box, .mission-box {
+            background: var(--pure-white);
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(44, 95, 45, 0.1);
+            text-align: center;
+            border: 2px solid var(--soft-green);
+            transition: transform 0.3s ease;
+        }
+
+        .vision-box:hover, .mission-box:hover {
+            transform: translateY(-10px);
+            border-color: var(--leaf);
+            box-shadow: 0 30px 50px rgba(44, 95, 45, 0.2);
+        }
+
+        .vision-box i, .mission-box i {
+            font-size: 4rem;
+            color: var(--forest);
+            margin-bottom: 1.5rem;
+        }
+
+        .vision-box h2, .mission-box h2 {
+            font-size: 2.2rem;
+            color: var(--deep-black);
+            margin-bottom: 1rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .vision-box h2::after, .mission-box h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--leaf);
+        }
+
+        .vision-box p, .mission-box p {
+            color: #4a6b4a;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .intro-section {
+            padding: 4rem 5%;
+            background: white;
+        }
+
+        .intro-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .intro-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 20px;
+            background: var(--smoke);
+            transition: 0.3s;
+        }
+
+        .intro-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(44, 95, 45, 0.2);
+        }
+
+        .intro-card i {
+            font-size: 3rem;
+            color: var(--forest);
+            margin-bottom: 1rem;
+        }
+
+        .intro-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--deep-black);
+        }
+
+        .intro-card p {
+            color: #4a6b4a;
+            line-height: 1.6;
+        }
+
+        .stats-section {
+            background: var(--forest);
+            color: white;
+            padding: 3rem 5%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 4rem 5%;
+            background: linear-gradient(145deg, white 0%, var(--soft-green) 100%);
+        }
+
+        .cta-section h2 {
+            font-size: 2.2rem;
+            color: var(--deep-black);
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            color: #4a6b4a;
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cta-btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .cta-btn.primary {
+            background: var(--forest);
+            color: white;
+        }
+
+        .cta-btn.primary:hover {
+            background: var(--leaf);
+            transform: scale(1.05);
+        }
+
+        .cta-btn.secondary {
+            background: white;
+            color: var(--forest);
+            border: 2px solid var(--forest);
+        }
+
+        .cta-btn.secondary:hover {
+            background: var(--smoke);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .vision-mission-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <nav class="navbar">
+        <div class="logo">
+            <h1>KOHA<span>.</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Trang chủ</a>
+            <a href="products.html">Vợt</a>
+            <a href="accessories.html">Phụ kiện</a>
+            <a href="news.html">Tin tức</a>
+            <div class="cart-icon" id="openCartBtn">
+                <i class="fas fa-bag-shopping"></i>
+                <span id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <h1>KOHA <span>Rackets</span></h1>
+        <p>Đẳng cấp từ đam mê - Sân xanh, vợt xanh, đỉnh cao KOHA</p>
+    </section>
+
+    <!-- TIỂU SỬ CHỦ SHOP -->
+    <section class="owner-section">
+        <div class="owner-avatar">
+            <img src="images/owner-avatar.jpg" alt="Nguyễn Đăng Khoa" onerror="this.onerror=null; this.src='images/default-racket.jpg';">
+        </div>
+        <div class="owner-bio">
+            <h2><i class="fas fa-leaf"></i> Chủ nhân KOHA – Nguyễn Đăng Khoa</h2>
+            <p><i class="fas fa-quote-left"></i> Từ một tay vợt phong trào, tôi hiểu từng cú vợt nặng nhẹ. KOHA ra đời giữa tình yêu cầu lông và khát khao mang những cây vợt đẳng cấp (Yonex, Lining, Victor, Mizuno) đến gần người chơi Việt. Mỗi sản phẩm đều được test kỹ, bảo hành tận tâm. <strong>Màu xanh lá</strong> là màu của niềm tin và sự bứt phá.</p>
+        </div>
+    </section>
+
+    <!-- TẦM NHÌN VÀ SỨ MỆNH (MỚI THÊM) -->
+    <section class="vision-mission-section">
+        <div class="vision-mission-container">
+            <div class="vision-box">
+                <i class="fas fa-eye"></i>
+                <h2>Tầm nhìn</h2>
+                <p>Trở thành thương hiệu cầu lông hàng đầu Việt Nam, mang đến những sản phẩm chất lượng cao và trải nghiệm tuyệt vời nhất cho người chơi cầu lông mọi trình độ.</p>
+            </div>
+            <div class="mission-box">
+                <i class="fas fa-bullseye"></i>
+                <h2>Sứ mệnh</h2>
+                <p>Kết nối đam mê cầu lông của người Việt với những sản phẩm chính hãng, chất lượng từ các thương hiệu hàng đầu thế giới, đồng hành cùng sự phát triển của phong trào cầu lông nước nhà.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GIỚI THIỆU CÁC DANH MỤC -->
+    <section class="intro-section">
+        <div class="intro-grid">
+            <div class="intro-card">
+                <i class="fas fa-table-tennis"></i>
+                <h3>Vợt cầu lông</h3>
+                <p>Đa dạng các dòng vợt từ Yonex, Lining, Victor, Mizuno với đầy đủ thông số kỹ thuật</p>
+                <a href="products.html" style="color: var(--forest); text-decoration: none; display: inline-block; margin-top: 1rem;">Xem ngay →</a>
+            </div>
+            <div class="intro-card">
+                <i class="fas fa-shoe-prints"></i>
+                <h3>Giày cầu lông</h3>
+                <p>Giày chuyên dụng từ các thương hiệu hàng đầu, êm ái và bám sân tốt</p>
+                <a href="accessories.html" style="color: var(--forest); text-decoration: none; display: inline-block; margin-top: 1rem;">Xem ngay →</a>
+            </div>
+            <div class="intro-card">
+                <i class="fas fa-tshirt"></i>
+                <h3>Quần áo thể thao</h3>
+                <p>Trang phục cầu lông chất lượng cao, thấm hút mồ hôi tốt</p>
+                <a href="accessories.html" style="color: var(--forest); text-decoration: none; display: inline-block; margin-top: 1rem;">Xem ngay →</a>
+            </div>
+            <div class="intro-card">
+                <i class="fas fa-tools"></i>
+                <h3>Phụ kiện</h3>
+                <p>Bao vợt, cước, băng quấn cán và nhiều phụ kiện chính hãng khác</p>
+                <a href="accessories.html" style="color: var(--forest); text-decoration: none; display: inline-block; margin-top: 1rem;">Xem ngay →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- THỐNG KÊ -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h4>12+</h4>
+                <p>Năm kinh nghiệm</p>
+            </div>
+            <div class="stat-item">
+                <h4>5000+</h4>
+                <p>Khách hàng</p>
+            </div>
+            <div class="stat-item">
+                <h4>20+</h4>
+                <p>Thương hiệu</p>
+            </div>
+            <div class="stat-item">
+                <h4>1000+</h4>
+                <p>Sản phẩm</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="cta-section">
+        <h2>Bắt đầu hành trình cầu lông của bạn</h2>
+        <p>Khám phá bộ sưu tập vợt mới nhất từ các thương hiệu hàng đầu</p>
+        <div class="cta-buttons">
+            <a href="products.html" class="cta-btn primary">Xem vợt ngay</a>
+            <a href="accessories.html" class="cta-btn secondary">Khám phá phụ kiện</a>
+        </div>
+    </section>
+
+    <!-- FOOTER LIÊN HỆ -->
+    <footer class="contact-footer">
+        <div class="contact-info">
+            <h3>KOHA RACKETs</h3>
+            <p><i class="fas fa-map-pin"></i> Xuân Thành, Phổ Cường, Đức Phổ, Quảng Ngãi</p>
+            <p><i class="fas fa-phone-alt"></i> 0378075433</p>
+            <p><i class="fas fa-envelope"></i> ndangkhoa2005@gmail.com</p>
+            <p><i class="fas fa-clock"></i> 9:00 – 21:00 (cả T7, CN)</p>
+        </div>
+        <div class="social">
+            <h3>Kết nối xanh</h3>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </footer>
+    
+    <div class="copyright">
+        <span>© KOHA - Vườn ươm những tay vợt xanh 2025</span>
+    </div>
+
+    <!-- GIỎ HÀNG SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-basket-shopping"></i> Giỏ hàng</h3>
+            <button class="close-cart" id="closeCartBtn">&times;</button>
+        </div>
+        <ul class="cart-items" id="cartItemsList"></ul>
+        <div class="cart-total" id="cartTotal">0₫</div>
+        <button class="checkout-btn" id="checkoutBtn">THANH TOÁN <i class="fas fa-arrow-right"></i></button>
+    </aside>
+
+    <!-- PAYMENT MODAL -->
+    <div class="payment-modal hidden" id="paymentModal">
+        <div class="payment-header">
+            <h2><i class="fas fa-credit-card"></i> Chọn ngân hàng</h2>
+        </div>
+        <div class="bank-list" id="bankList">
+            <div class="bank-option" data-bank="vietcombank">
+                <i class="fas fa-university"></i>
+                <span>Vietcombank</span>
+                <small>VCB</small>
+            </div>
+            <div class="bank-option" data-bank="techcombank">
+                <i class="fas fa-university"></i>
+                <span>Techcombank</span>
+                <small>TCB</small>
+            </div>
+            <div class="bank-option" data-bank="bidv">
+                <i class="fas fa-university"></i>
+                <span>BIDV</span>
+                <small>BIDV</small>
+            </div>
+            <div class="bank-option" data-bank="vietinbank">
+                <i class="fas fa-university"></i>
+                <span>VietinBank</span>
+                <small>CTG</small>
+            </div>
+            <div class="bank-option" data-bank="mbbank">
+                <i class="fas fa-university"></i>
+                <span>MB Bank</span>
+                <small>MBB</small>
+            </div>
+            <div class="bank-option" data-bank="vpbank">
+                <i class="fas fa-university"></i>
+                <span>VPBank</span>
+                <small>VPB</small>
+            </div>
+        </div>
+        <div class="payment-details">
+            <div class="detail-row">
+                <span class="detail-label">Số tài khoản:</span>
+                <span class="detail-value" id="accountNumber">3668132005</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chủ tài khoản:</span>
+                <span class="detail-value" id="accountName">NGUYEN DANG KHOA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chi nhánh:</span>
+                <span class="detail-value" id="branch">Hội sở chính</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Nội dung:</span>
+                <span class="detail-value" id="transferContent">THANH TOAN KOHA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Số tiền:</span>
+                <span class="detail-value total" id="paymentAmount">0₫</span>
+            </div>
+        </div>
+        <div class="payment-actions">
+            <button class="cancel-payment" id="cancelPayment">Hủy</button>
+            <button class="confirm-payment" id="confirmPayment" disabled>Xác nhận thanh toán</button>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div class="success-modal hidden" id="successModal">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2>Thanh toán thành công!</h2>
+        <p>Cảm ơn bạn đã mua sắm tại KOHA</p>
+        <div class="order-info">
+            <div><span>Mã đơn hàng:</span> <span class="order-number" id="orderNumber">#KOHA2025</span></div>
+            <div><span>Ngân hàng:</span> <span id="selectedBank">Vietcombank</span></div>
+            <div><span>Tổng tiền:</span> <span id="paidAmount">0₫</span></div>
+            <div><span>Thời gian:</span> <span id="paymentTime"></span></div>
+        </div>
+        <button class="close-success" id="closeSuccess">Tiếp tục mua sắm</button>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

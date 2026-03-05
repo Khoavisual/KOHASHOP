@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOHA Rackets | Tin tức</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS chung -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS riêng cho trang tin tức */
+        .page-header {
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--charcoal) 100%);
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header h1 i {
+            color: var(--leaf);
+            margin-right: 10px;
+        }
+
+        .page-header p {
+            color: var(--soft-green);
+            font-size: 1.1rem;
+        }
+
+        /* FEATURED NEWS */
+        .featured-news {
+            background: linear-gradient(145deg, var(--smoke) 0%, white 100%);
+            padding: 3rem 5%;
+        }
+
+        .featured-news h2 {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--deep-black);
+            margin-bottom: 2rem;
+        }
+
+        .featured-news h2 i {
+            color: var(--leaf);
+            margin-right: 10px;
+        }
+
+        .featured-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .main-news {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(28, 60, 30, 0.15);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .main-news:hover {
+            transform: translateY(-8px);
+            border-color: var(--leaf);
+        }
+
+        .main-news-image {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .main-news:hover .main-news-image img {
+            transform: scale(1.1);
+        }
+
+        .main-news-content {
+            padding: 2rem;
+        }
+
+        .main-news-content h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--deep-black);
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .news-list-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 15px;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border: 1px solid var(--soft-green);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .news-list-item:hover {
+            border-color: var(--leaf);
+            transform: translateY(-2px);
+        }
+
+        .news-list-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .news-list-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .news-list-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+            color: var(--deep-black);
+        }
+
+        .news-list-info p {
+            font-size: 0.8rem;
+            color: #4a6b4a;
+        }
+
+        /* NEWS GRID - HÌNH CHỮ NHẬT DỌC */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 3rem 5%;
+            background: white;
+        }
+
+        .news-card {
+            background: var(--pure-white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(28, 60, 30, 0.1);
+            transition: 0.3s;
+            border: 1px solid var(--soft-green);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .news-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(44, 95, 45, 0.2);
+            border-color: var(--leaf);
+        }
+
+        .news-image {
+            height: 250px; /* Chiều cao lớn hơn cho hình dọc */
+            position: relative;
+            overflow: hidden;
+            background: #e7f3e5;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .news-card:hover .news-image img {
+            transform: scale(1.1);
+        }
+
+        .news-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(44, 95, 45, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .news-card:hover .news-image::after {
+            opacity: 1;
+        }
+
+        .news-date {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--deep-black);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            border: 1px solid var(--leaf);
+            z-index: 2;
+        }
+
+        .news-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-category {
+            display: inline-block;
+            background: var(--soft-green);
+            color: var(--forest);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            align-self: flex-start;
+        }
+
+        .news-content h3 {
+            font-size: 1.3rem;
+            color: var(--deep-black);
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .news-excerpt {
+            color: #4a6b4a;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--soft-green);
+            padding-top: 1rem;
+        }
+
+        .news-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--forest);
+        }
+
+        .news-author i {
+            font-size: 1rem;
+        }
+
+        .read-more {
+            color: var(--forest);
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .read-more:hover {
+            color: var(--leaf);
+            transform: translateX(5px);
+        }
+
+        /* NEWS MODAL - Chi tiết bài báo */
+        .news-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .news-modal.show {
+            display: flex;
+        }
+
+        .news-modal-content {
+            background: var(--pure-white);
+            border-radius: 30px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 2rem;
+            border: 3px solid var(--leaf);
+            animation: modalFadeIn 0.3s;
+        }
+
+        .news-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--charcoal);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .news-modal-close:hover {
+            background: var(--smoke);
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .news-modal-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .news-modal-header h2 {
+            font-size: 2.2rem;
+            color: var(--deep-black);
+            margin-bottom: 0.5rem;
+            padding-right: 2rem;
+        }
+
+        .news-modal-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            color: var(--forest);
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .news-modal-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .news-modal-image {
+            width: 100%;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .news-modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .news-modal-content-body {
+            line-height: 1.8;
+            color: #2a3a2a;
+        }
+
+        .news-modal-content-body p {
+            margin-bottom: 1.5rem;
+        }
+
+        .news-modal-content-body h3 {
+            font-size: 1.5rem;
+            color: var(--deep-black);
+            margin: 2rem 0 1rem;
+        }
+
+        .news-modal-content-body ul {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .news-modal-content-body li {
+            margin-bottom: 0.5rem;
+        }
+
+        .news-modal-footer {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed var(--soft-green);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .news-share {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .news-share a {
+            color: var(--forest);
+            font-size: 1.5rem;
+            transition: 0.2s;
+        }
+
+        .news-share a:hover {
+            color: var(--leaf);
+            transform: scale(1.2);
+        }
+
+        .back-to-news {
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .back-to-news:hover {
+            background: var(--leaf);
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .featured-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .news-modal-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: center;
+            }
+            
+            .news-modal-footer {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .news-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .news-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <nav class="navbar">
+        <div class="logo">
+            <h1>KOHA<span>.</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Trang chủ</a>
+            <a href="products.html">Vợt</a>
+            <a href="accessories.html">Phụ kiện</a>
+            <a href="news.html" class="active">Tin tức</a>
+            <div class="cart-icon" id="openCartBtn">
+                <i class="fas fa-bag-shopping"></i>
+                <span id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-newspaper"></i> Tin tức & Sự kiện</h1>
+        <p>Cập nhật những thông tin mới nhất về cầu lông trong nước và quốc tế</p>
+    </div>
+
+    <!-- FEATURED NEWS -->
+    <section class="featured-news">
+        <h2><i class="fas fa-star"></i> Tin nổi bật</h2>
+        <div class="featured-grid">
+            <div class="main-news" onclick="openNewsModal(1)">
+                <div class="main-news-image">
+                    <img src="images/news/featured/tournament-2025.jpg" 
+                         alt="Giải cầu lông quốc tế"
+                         onerror="this.onerror=null; this.src='https://via.placeholder.com/800x400?text=Giải+cầu+lông+quốc+tế'">
+                </div>
+                <div class="main-news-content">
+                    <span class="news-category">Sự kiện</span>
+                    <h3>Giải cầu lông quốc tế Việt Nam mở rộng 2025</h3>
+                    <p class="news-excerpt">Giải đấu quy tụ nhiều tay vợt hàng đầu khu vực sẽ diễn ra vào tháng 6 tới tại Hà Nội. KOHA tự hào là nhà tài trợ chính thức.</p>
+                    <div class="news-meta">
+                        <span class="news-author"><i class="fas fa-user"></i> Minh Tuấn</span>
+                        <span><i class="far fa-clock"></i> 2 giờ trước</span>
+                    </div>
+                </div>
+            </div>
+            <div class="news-list">
+                <div class="news-list-item" onclick="openNewsModal(2)">
+                    <div class="news-list-icon">
+                        <img src="images/news/featured/sea-games.jpg" alt="SEA Games" onerror="this.onerror=null; this.src='https://via.placeholder.com/50?text=SEA'">
+                    </div>
+                    <div class="news-list-info">
+                        <h4>Kết quả giải cầu lông Đông Nam Á</h4>
+                        <p>Đội tuyển Việt Nam giành 2 HCV</p>
+                    </div>
+                </div>
+                <div class="news-list-item" onclick="openNewsModal(3)">
+                    <div class="news-list-icon">
+                        <img src="images/news/products/new-yonex-racket.jpg" alt="Sản phẩm mới" onerror="this.onerror=null; this.src='https://via.placeholder.com/50?text=Yonex'">
+                    </div>
+                    <div class="news-list-info">
+                        <h4>Yonex ra mắt dòng vợt mới</h4>
+                        <p>Nanoflare 800 Pro chính thức lên kệ</p>
+                    </div>
+                </div>
+                <div class="news-list-item" onclick="openNewsModal(4)">
+                    <div class="news-list-icon">
+                        <img src="images/news/events/student-tournament.jpg" alt="Giải sinh viên" onerror="this.onerror=null; this.src='https://via.placeholder.com/50?text=Sinh+viên'">
+                    </div>
+                    <div class="news-list-info">
+                        <h4>Lịch tập huấn đội tuyển trẻ</h4>
+                        <p>Chuẩn bị cho SEA Games 33</p>
+                    </div>
+                </div>
+                <div class="news-list-item" onclick="openNewsModal(5)">
+                    <div class="news-list-icon">
+                        <img src="images/accessories/others/shuttlecock-yonex.jpg" alt="Khuyến mãi" onerror="this.onerror=null; this.src='https://via.placeholder.com/50?text=KM'">
+                    </div>
+                    <div class="news-list-info">
+                        <h4>Khuyến mãi tháng 5 tại KOHA</h4>
+                        <p>Giảm đến 30% phụ kiện chính hãng</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS GRID -->
+    <div class="news-grid">
+        <!-- Bài viết 1 - Kỹ thuật -->
+        <div class="news-card" onclick="openNewsModal(6)">
+            <div class="news-image">
+                <img src="images/news/techniques/badminton-skills.jpg" 
+                     alt="Kỹ thuật cầu lông"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Kỹ+thuật+cầu+lông'">
+                <div class="news-date">15/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Kỹ thuật</span>
+                <h3>5 kỹ thuật cơ bản người mới chơi cần nắm vững</h3>
+                <p class="news-excerpt">Cách cầm vợt, di chuyển, đánh cầu cao tay, đập cầu và bỏ nhỏ - những kỹ thuật nền tảng giúp bạn tiến bộ nhanh chóng.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Hoàng Nam</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bài viết 2 - Tư vấn chọn vợt -->
+        <div class="news-card" onclick="openNewsModal(7)">
+            <div class="news-image">
+                <img src="images/news/products/new-yonex-racket.jpg" 
+                     alt="Chọn vợt cầu lông"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Chọn+vợt+cầu+lông'">
+                <div class="news-date">12/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Tư vấn</span>
+                <h3>Cách chọn vợt cầu lông phù hợp với trình độ</h3>
+                <p class="news-excerpt">Phân tích các thông số: trọng lượng, điểm cân bằng, độ cứng đũng để chọn cây vợt phù hợp nhất với lối chơi của bạn.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Khôi Nguyên</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bài viết 3 - Sức khỏe -->
+        <div class="news-card" onclick="openNewsModal(8)">
+            <div class="news-image">
+                <img src="images/news/health/injury-prevention.jpg" 
+                     alt="Chấn thương thể thao"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Chấn+thương+thể+thao'">
+                <div class="news-date">10/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Sức khỏe</span>
+                <h3>Phòng tránh chấn thương khi chơi cầu lông</h3>
+                <p class="news-excerpt">Các bài tập khởi động, giãn cơ và kỹ thuật đúng cách giúp bạn tránh được những chấn thương thường gặp như đau khuỷu tay, bong gân.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Bác sĩ Tuấn</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bài viết 4 - Sự kiện -->
+        <div class="news-card" onclick="openNewsModal(9)">
+            <div class="news-image">
+                <img src="images/news/events/student-tournament.jpg" 
+                     alt="Giải đấu sinh viên"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Giải+đấu+sinh+viên'">
+                <div class="news-date">08/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Sự kiện</span>
+                <h3>Giải cầu lông sinh viên toàn quốc 2025</h3>
+                <p class="news-excerpt">Hơn 500 vận động viên từ 60 trường đại học tham dự giải đấu được tổ chức tại Nhà thi đấu Quần Ngựa, Hà Nội.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Minh Anh</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bài viết 5 - Sản phẩm mới -->
+        <div class="news-card" onclick="openNewsModal(10)">
+            <div class="news-image">
+                <img src="images/news/products/victor-shoes-2025.jpg" 
+                     alt="Sản phẩm mới"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Sản+phẩm+mới'">
+                <div class="news-date">05/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Sản phẩm</span>
+                <h3>Victor ra mắt dòng giày mới P9200</h3>
+                <p class="news-excerpt">Công nghệ đế mới giúp tăng độ bám và giảm chấn thương, được nhiều VĐV chuyên nghiệp đánh giá cao.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Hoàng Long</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bài viết 6 - Kinh nghiệm -->
+        <div class="news-card" onclick="openNewsModal(11)">
+            <div class="news-image">
+                <img src="images/news/techniques/footwork.jpg" 
+                     alt="Kinh nghiệm thi đấu"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Kinh+nghiệm+thi+đấu'">
+                <div class="news-date">02/05/2025</div>
+            </div>
+            <div class="news-content">
+                <span class="news-category">Kinh nghiệm</span>
+                <h3>Bí quyết thi đấu tự tin trong các giải đấu</h3>
+                <p class="news-excerpt">Chia sẻ từ các VĐV chuyên nghiệp về tâm lý thi đấu, cách làm chủ cảm xúc và duy trì phong độ.</p>
+                <div class="news-meta">
+                    <span class="news-author"><i class="fas fa-user"></i> Quốc Huy</span>
+                    <span class="read-more">Đọc tiếp <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="contact-footer">
+        <div class="contact-info">
+            <h3>KOHA RACKETs</h3>
+            <p><i class="fas fa-map-pin"></i> Xuân Thành, Phổ Cường, Đức Phổ, Quảng Ngãi</p>
+            <p><i class="fas fa-phone-alt"></i> 0378075433</p>
+            <p><i class="fas fa-envelope"></i> ndangkhoa2005@gmail.com</p>
+            <p><i class="fas fa-clock"></i> 9:00 – 21:00 (cả T7, CN)</p>
+        </div>
+        <div class="social">
+            <h3>Kết nối xanh</h3>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </footer>
+    
+    <div class="copyright">
+        <span>© KOHA - Vườn ươm những tay vợt xanh 2025</span>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-basket-shopping"></i> Giỏ hàng</h3>
+            <button class="close-cart" id="closeCartBtn">&times;</button>
+        </div>
+        <ul class="cart-items" id="cartItemsList"></ul>
+        <div class="cart-total" id="cartTotal">0₫</div>
+        <button class="checkout-btn" id="checkoutBtn">THANH TOÁN <i class="fas fa-arrow-right"></i></button>
+    </aside>
+
+    <!-- PAYMENT MODAL -->
+    <div class="payment-modal hidden" id="paymentModal">
+        <div class="payment-header">
+            <h2><i class="fas fa-credit-card"></i> Chọn ngân hàng</h2>
+        </div>
+        <div class="bank-list">
+            <div class="bank-option" data-bank="vietcombank">
+                <i class="fas fa-university"></i>
+                <span>Vietcombank</span>
+                <small>VCB</small>
+            </div>
+            <div class="bank-option" data-bank="techcombank">
+                <i class="fas fa-university"></i>
+                <span>Techcombank</span>
+                <small>TCB</small>
+            </div>
+            <div class="bank-option" data-bank="bidv">
+                <i class="fas fa-university"></i>
+                <span>BIDV</span>
+                <small>BIDV</small>
+            </div>
+            <div class="bank-option" data-bank="vietinbank">
+                <i class="fas fa-university"></i>
+                <span>VietinBank</span>
+                <small>CTG</small>
+            </div>
+            <div class="bank-option" data-bank="mbbank">
+                <i class="fas fa-university"></i>
+                <span>MB Bank</span>
+                <small>MBB</small>
+            </div>
+            <div class="bank-option" data-bank="vpbank">
+                <i class="fas fa-university"></i>
+                <span>VPBank</span>
+                <small>VPB</small>
+            </div>
+        </div>
+        <div class="payment-details">
+            <div class="detail-row">
+                <span class="detail-label">Số tài khoản:</span>
+                <span class="detail-value" id="accountNumber">3668132005</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chủ tài khoản:</span>
+                <span class="detail-value" id="accountName">NGUYEN DANG KHOA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chi nhánh:</span>
+                <span class="detail-value" id="branch">Hội sở chính</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Nội dung:</span>
+                <span class="detail-value" id="transferContent">THANH TOAN KOHA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Số tiền:</span>
+                <span class="detail-value total" id="paymentAmount">0₫</span>
+            </div>
+        </div>
+        <div class="payment-actions">
+            <button class="cancel-payment" id="cancelPayment">Hủy</button>
+            <button class="confirm-payment" id="confirmPayment" disabled>Xác nhận thanh toán</button>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div class="success-modal hidden" id="successModal">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2>Thanh toán thành công!</h2>
+        <p>Cảm ơn bạn đã mua sắm tại KOHA</p>
+        <div class="order-info">
+            <div><span>Mã đơn hàng:</span> <span class="order-number" id="orderNumber">#KOHA2025</span></div>
+            <div><span>Ngân hàng:</span> <span id="selectedBank">Vietcombank</span></div>
+            <div><span>Tổng tiền:</span> <span id="paidAmount">0₫</span></div>
+            <div><span>Thời gian:</span> <span id="paymentTime"></span></div>
+        </div>
+        <button class="close-success" id="closeSuccess">Tiếp tục mua sắm</button>
+    </div>
+
+    <!-- NEWS MODAL - Chi tiết bài báo -->
+    <div class="news-modal" id="newsModal">
+        <div class="news-modal-content">
+            <button class="news-modal-close" id="closeNewsModalBtn">&times;</button>
+            <div class="news-modal-header">
+                <h2 id="modalNewsTitle"></h2>
+                <div class="news-modal-meta">
+                    <span id="modalNewsAuthor"><i class="fas fa-user"></i> </span>
+                    <span id="modalNewsDate"><i class="far fa-clock"></i> </span>
+                    <span id="modalNewsCategory"><i class="fas fa-tag"></i> </span>
+                </div>
+            </div>
+            <div class="news-modal-image" id="modalNewsImageContainer">
+                <img id="modalNewsImage" src="" alt="News Image">
+            </div>
+            <div class="news-modal-content-body" id="modalNewsContent">
+                <!-- Nội dung sẽ được điền bằng JavaScript -->
+            </div>
+            <div class="news-modal-footer">
+                <div class="news-share">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fas fa-link"></i></a>
+                </div>
+                <button class="back-to-news" id="backToNewsBtn">Quay lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <script>
+        // Dữ liệu tin tức chi tiết
+        const newsData = {
+            1: {
+                title: "Giải cầu lông quốc tế Việt Nam mở rộng 2025",
+                author: "Minh Tuấn",
+                date: "15/05/2025",
+                category: "Sự kiện",
+                image: "images/news/featured/tournament-2025.jpg",
+                content: `
+                    <p>Giải cầu lông quốc tế Việt Nam mở rộng 2025 sẽ chính thức khởi tranh từ ngày 10 đến 15 tháng 6 tại Nhà thi đấu Quần Ngựa, Hà Nội. Đây là giải đấu có quy mô lớn nhất từ trước đến nay với sự tham gia của hơn 300 vận động viên đến từ 15 quốc gia và vùng lãnh thổ.</p>
+                    
+                    <h3>Quy mô giải đấu</h3>
+                    <p>Giải đấu năm nay quy tụ nhiều tay vợt hàng đầu khu vực như: Kento Momota (Nhật Bản), Lee Zii Jia (Malaysia), Anthony Ginting (Indonesia) và đương kim vô địch SEA Games Nguyễn Tiến Minh (Việt Nam).</p>
+                    
+                    <h3>KOHA là nhà tài trợ chính thức</h3>
+                    <p>KOHA tự hào là nhà tài trợ chính thức cho giải đấu năm nay. Chúng tôi sẽ mang đến những sản phẩm chất lượng nhất phục vụ cho các vận động viên cũng như người hâm mộ. Gian hàng của KOHA tại khu vực triển lãm sẽ trưng bày các dòng vợt mới nhất và nhiều ưu đãi đặc biệt.</p>
+                    
+                    <h3>Thông tin vé</h3>
+                    <p>Vé tham dự giải đấu được bán trực tuyến qua website chính thức và tại các điểm bán vé trên toàn quốc. KOHA dành tặng 100 vé miễn phí cho 100 khách hàng đầu tiên mua sản phẩm tại hệ thống cửa hàng KOHA trong tháng 5.</p>
+                    
+                    <ul>
+                        <li>Thời gian: 10-15/06/2025</li>
+                        <li>Địa điểm: Nhà thi đấu Quần Ngựa, Hà Nội</li>
+                        <li>Giá vé: 200.000 - 500.000đ</li>
+                        <li>Hotline đặt vé: 1900 1234</li>
+                    </ul>
+                `
+            },
+            2: {
+                title: "Kết quả giải cầu lông Đông Nam Á - Đội tuyển Việt Nam giành 2 HCV",
+                author: "Hoàng Nam",
+                date: "14/05/2025",
+                category: "Sự kiện",
+                image: "images/news/featured/sea-games.jpg",
+                content: `
+                    <p>Đội tuyển cầu lông Việt Nam đã xuất sắc giành 2 tấm huy chương vàng tại giải cầu lông Đông Nam Á 2025 vừa kết thúc tại Kuala Lumpur, Malaysia.</p>
+                    
+                    <h3>HCV đầu tiên ở nội dung đơn nam</h3>
+                    <p>Tay vợt số 1 Việt Nam - Lê Đức Phát đã có chiến thắng ấn tượng trước đối thủ người Thái Lan với tỷ số 2-0 (21-15, 21-18) trong trận chung kết đơn nam. Đây là HCV đầu tiên của anh tại đấu trường khu vực.</p>
+                    
+                    <h3>HCV thứ hai ở nội dung đôi nữ</h3>
+                    <p>Cặp đôi nữ Đinh Thị Phương Hồng - Phạm Thị Khánh Linh cũng đã xuất sắc giành chiến thắng trước đại diện Indonesia sau 3 set đấu căng thẳng. Chiến thắng này đưa họ lên vị trí số 1 Đông Nam Á.</p>
+                    
+                    <h3>Thành tích chung</h3>
+                    <ul>
+                        <li>HCV: 2</li>
+                        <li>HCB: 1 (đôi nam nữ)</li>
+                        <li>HCĐ: 3 (đơn nữ, đôi nam, đôi nữ)</li>
+                    </ul>
+                    
+                    <p>Với thành tích này, đội tuyển cầu lông Việt Nam xếp thứ 2 toàn đoàn, chỉ sau Indonesia. Đây là thành tích tốt nhất của cầu lông Việt Nam trong lịch sử tham dự giải.</p>
+                `
+            },
+            3: {
+                title: "Yonex ra mắt dòng vợt mới Nanoflare 800 Pro",
+                author: "Khôi Nguyên",
+                date: "12/05/2025",
+                category: "Sản phẩm",
+                image: "images/news/products/new-yonex-racket.jpg",
+                content: `
+                    <p>Yonex vừa chính thức ra mắt dòng vợt mới Nanoflare 800 Pro tại thị trường Việt Nam. Đây là phiên bản nâng cấp của dòng Nanoflare 800 với nhiều cải tiến vượt trội.</p>
+                    
+                    <h3>Công nghệ mới</h3>
+                    <p>Nanoflare 800 Pro được trang bị công nghệ "2G-NanoFlare" mới nhất, giúp tăng tốc độ vung vợt lên 5% so với phiên bản trước. Khung vợt được làm từ chất liệu graphite siêu nhẹ kết hợp với sợi carbon Nhật Bản.</p>
+                    
+                    <h3>Thông số kỹ thuật</h3>
+                    <ul>
+                        <li>Trọng lượng: 4U (83g)</li>
+                        <li>Điểm cân bằng: Đầu nhẹ</li>
+                        <li>Độ cứng: Cứng</li>
+                        <li>Lực căng tối đa: 28 lbs</li>
+                        <li>Màu sắc: Xanh dương - Đen</li>
+                    </ul>
+                    
+                    <h3>Giá bán và ưu đãi</h3>
+                    <p>Vợt Yonex Nanoflare 800 Pro chính thức được bán tại hệ thống KOHA với giá 4.350.000đ. Trong tháng đầu tiên, khách hàng mua vợt sẽ được tặng 1 cuộn cước Yonex BG80 và 1 băng cán AC102.</p>
+                `
+            },
+            4: {
+                title: "Lịch tập huấn đội tuyển trẻ chuẩn bị cho SEA Games 33",
+                author: "Minh Anh",
+                date: "10/05/2025",
+                category: "Đào tạo",
+                image: "images/news/events/student-tournament.jpg",
+                content: `
+                    <p>Đội tuyển cầu lông trẻ Việt Nam sẽ bước vào đợt tập huấn đặc biệt kéo dài 3 tháng để chuẩn bị cho SEA Games 33 sẽ diễn ra tại Thái Lan vào cuối năm 2025.</p>
+                    
+                    <h3>Kế hoạch tập huấn</h3>
+                    <p>Theo kế hoạch, đội tuyển sẽ tập huấn tại Trung tâm Huấn luyện Thể thao Quốc gia Hà Nội trong tháng 6, sau đó có chuyến tập huấn 1 tháng tại Nhật Bản - nơi có nền cầu lông phát triển hàng đầu châu Á.</p>
+                    
+                    <h3>Danh sách tuyển thủ</h3>
+                    <p>HLV trưởng Nguyễn Hoàng Hải đã công bố danh sách 12 vận động viên tham gia đợt tập huấn, bao gồm nhiều gương mặt trẻ triển vọng như Nguyễn Hải Đăng (18 tuổi), Trần Thị Ánh Tuyết (19 tuổi).</p>
+                    
+                    <h3>Mục tiêu SEA Games 33</h3>
+                    <p>Đội tuyển đặt mục tiêu giành ít nhất 1 HCV tại SEA Games 33, cùng với đó là 2-3 HCB và HCĐ ở các nội dung. Đây là mục tiêu khả thi khi lứa vận động viên trẻ đang có sự tiến bộ vượt bậc.</p>
+                `
+            },
+            5: {
+                title: "Khuyến mãi tháng 5 tại KOHA - Giảm đến 30% phụ kiện",
+                author: "Phòng Marketing",
+                date: "08/05/2025",
+                category: "Khuyến mãi",
+                image: "images/accessories/others/shuttlecock-yonex.jpg",
+                content: `
+                    <p>Chào mừng tháng 5, KOHA triển khai chương trình khuyến mãi đặc biệt dành cho toàn bộ phụ kiện cầu lông với mức giảm giá lên đến 30%.</p>
+                    
+                    <h3>Sản phẩm áp dụng</h3>
+                    <p>Chương trình áp dụng cho tất cả các phụ kiện bao gồm:</p>
+                    <ul>
+                        <li>Giày cầu lông: Giảm 20% (tất cả các thương hiệu Yonex, Victor, Lining)</li>
+                        <li>Bao vợt: Giảm 25%</li>
+                        <li>Quần áo thể thao: Giảm 30%</li>
+                        <li>Cước và băng cán: Mua 2 tặng 1</li>
+                        <li>Ống cầu: Giảm 15% khi mua từ 3 ống</li>
+                    </ul>
+                    
+                    <h3>Thời gian áp dụng</h3>
+                    <p>Chương trình diễn ra từ ngày 15/05 đến hết ngày 31/05/2025 tại tất cả các cửa hàng KOHA trên toàn quốc và kênh bán hàng online.</p>
+                    
+                    <h3>Ưu đãi đặc biệt</h3>
+                    <p>100 khách hàng đầu tiên mua sắm tại cửa hàng KOHA sẽ được nhận voucher 100.000đ cho lần mua tiếp theo. Nhanh tay để không bỏ lỡ cơ hội!</p>
+                `
+            },
+            6: {
+                title: "5 kỹ thuật cơ bản người mới chơi cần nắm vững",
+                author: "Hoàng Nam",
+                date: "15/05/2025",
+                category: "Kỹ thuật",
+                image: "images/news/techniques/badminton-skills.jpg",
+                content: `
+                    <p>Đối với người mới bắt đầu chơi cầu lông, việc nắm vững các kỹ thuật cơ bản là vô cùng quan trọng. Dưới đây là 5 kỹ thuật nền tảng bạn cần thành thạo.</p>
+                    
+                    <h3>1. Cách cầm vợt đúng</h3>
+                    <p>Có hai cách cầm vợt cơ bản: cầm kiểu đánh thuận tay và cầm kiểu đánh trái tay. Với người mới, nên bắt đầu với cách cầm thuận tay: tay cầm vợt như bắt tay, các ngón tay thả lỏng, không cầm quá chặt.</p>
+                    
+                    <h3>2. Kỹ thuật di chuyển</h3>
+                    <p>Di chuyển linh hoạt trên sân là yếu tố quan trọng. Các bước di chuyển cơ bản bao gồm: bước chéo, bước xoay, bước nhảy. Luyện tập di chuyển nhanh và đúng kỹ thuật giúp bạn đến vị trí cầu kịp thời.</p>
+                    
+                    <h3>3. Kỹ thuật đánh cầu cao tay</h3>
+                    <p>Đây là kỹ thuật cơ bản nhất, dùng để đưa cầu lên cao và sâu về cuối sân đối phương. Kỹ thuật đúng: vung vợt từ sau ra trước, tiếp xúc cầu ở điểm cao nhất, kết hợp xoay người và chuyển trọng tâm.</p>
+                    
+                    <h3>4. Kỹ thuật đập cầu</h3>
+                    <p>Đập cầu là kỹ thuật tấn công mạnh mẽ. Để đập cầu hiệu quả, cần có động tác vung vợt nhanh, mạnh và dứt khoát. Điểm tiếp xúc cầu phải ở phía trước và trên cao so với cơ thể.</p>
+                    
+                    <h3>5. Kỹ thuật bỏ nhỏ</h3>
+                    <p>Bỏ nhỏ là kỹ thuật đưa cầu sát lưới, làm khó đối phương. Kỹ thuật này đòi hỏi sự tinh tế và cảm giác cầu tốt. Cần điều chỉnh lực vừa phải, để cầu rơi nhẹ nhàng qua lưới.</p>
+                    
+                    <p>Hãy kiên trì luyện tập 5 kỹ thuật này, kết hợp với việc chọn vợt phù hợp tại KOHA để có những bước tiến nhanh chóng trên hành trình chinh phục cầu lông.</p>
+                `
+            },
+            7: {
+                title: "Cách chọn vợt cầu lông phù hợp với trình độ",
+                author: "Khôi Nguyên",
+                date: "12/05/2025",
+                category: "Tư vấn",
+                image: "images/news/products/new-yonex-racket.jpg",
+                content: `
+                    <p>Việc chọn đúng vợt cầu lông phù hợp với trình độ và phong cách chơi là yếu tố quan trọng giúp bạn phát triển kỹ năng và tránh chấn thương. Dưới đây là hướng dẫn chi tiết.</p>
+                    
+                    <h3>1. Theo trình độ người chơi</h3>
+                    <p><strong>Người mới chơi:</strong> Nên chọn vợt có trọng lượng nhẹ (4U hoặc 5U), điểm cân bằng trung bình hoặc hơi nhẹ đầu, độ cứng trung bình. Các dòng vợt như Yonex Astrox 77, Victor Brave Sword 12 là lựa chọn tốt.</p>
+                    <p><strong>Người chơi trung cấp:</strong> Có thể chọn vợt nặng hơn (3U hoặc 4U), độ cứng cao hơn. Yonex Astrox 88D Pro, Lining Aeronaut 7000 là gợi ý phù hợp.</p>
+                    <p><strong>Người chơi chuyên nghiệp:</strong> Thường chọn vợt có trọng lượng chuẩn 3U, độ cứng cao, điểm cân bằng linh hoạt theo lối chơi. Yonex Astrox 99 Pro, Victor Hypernano X-900 là những mẫu cao cấp.</p>
+                    
+                    <h3>2. Theo lối chơi</h3>
+                    <p><strong>Lối chơi tấn công:</strong> Chọn vợt có trọng lượng nặng đầu, độ cứng cao để tăng lực đập. Ví dụ: Yonex Astrox series, Victor Thrustor series.</p>
+                    <p><strong>Lối chơi phòng thủ:</strong> Chọn vợt nhẹ đầu, linh hoạt, dễ điều khiển. Ví dụ: Yonex Nanoflare series, Mizuno Fortius series.</p>
+                    <p><strong>Lối chơi toàn diện:</strong> Chọn vợt cân bằng, độ cứng trung bình. Ví dụ: Yonex Arcsaber series, Lining Aeronaut series.</p>
+                    
+                    <h3>3. Thử vợt trước khi mua</h3>
+                    <p>Tại KOHA, chúng tôi có khu vực test vợt miễn phí. Bạn có thể đến trực tiếp cửa hàng để trải nghiệm các dòng vợt khác nhau và nhận tư vấn từ chuyên gia của chúng tôi.</p>
+                `
+            },
+            8: {
+                title: "Phòng tránh chấn thương khi chơi cầu lông",
+                author: "Bác sĩ Tuấn",
+                date: "10/05/2025",
+                category: "Sức khỏe",
+                image: "images/news/health/injury-prevention.jpg",
+                content: `
+                    <p>Cầu lông là môn thể thao lành mạnh nhưng cũng tiềm ẩn nguy cơ chấn thương nếu không được tập luyện đúng cách. Dưới đây là những lời khuyên giúp bạn phòng tránh chấn thương.</p>
+                    
+                    <h3>1. Khởi động kỹ trước khi chơi</h3>
+                    <p>Dành ít nhất 10-15 phút để khởi động toàn thân, tập trung vào các nhóm cơ chính như vai, khuỷu tay, cổ tay, hông, đầu gối và mắt cá chân. Các bài tập giãn cơ nhẹ nhàng sẽ giúp cơ thể sẵn sàng cho vận động cường độ cao.</p>
+                    
+                    <h3>2. Chọn vợt phù hợp</h3>
+                    <p>Sử dụng vợt không phù hợp với thể lực có thể gây căng thẳng quá mức cho cổ tay và khuỷu tay. Người mới chơi nên chọn vợt nhẹ, dễ đánh. Tham khảo tư vấn tại KOHA để chọn đúng vợt cho bạn.</p>
+                    
+                    <h3>3. Mang giày chuyên dụng</h3>
+                    <p>Giày cầu lông chuyên dụng có đế cao su non, độ bám tốt và thiết kế hỗ trợ di chuyển linh hoạt. Không nên mang giày chạy bộ hay giày thường khi chơi cầu lông vì dễ gây trượt ngã.</p>
+                    
+                    <h3>4. Kỹ thuật đúng</h3>
+                    <p>Học kỹ thuật đúng từ đầu sẽ giúp bạn tránh được nhiều chấn thương. Đặc biệt là kỹ thuật di chuyển chân, cách tiếp đất sau khi nhảy, và cách vung vợt đúng lực.</p>
+                    
+                    <h3>5. Thả lỏng sau khi chơi</h3>
+                    <p>Dành 5-10 phút để thả lỏng, giãn cơ sau khi chơi giúp cơ bắp phục hồi nhanh hơn và giảm đau nhức.</p>
+                    
+                    <h3>6. Lắng nghe cơ thể</h3>
+                    <p>Nếu cảm thấy đau bất thường, hãy dừng lại và nghỉ ngơi. Đừng cố gắng chơi tiếp khi cơ thể có dấu hiệu quá tải.</p>
+                `
+            },
+            9: {
+                title: "Giải cầu lông sinh viên toàn quốc 2025",
+                author: "Minh Anh",
+                date: "08/05/2025",
+                category: "Sự kiện",
+                image: "images/news/events/student-tournament.jpg",
+                content: `
+                    <p>Giải cầu lông sinh viên toàn quốc 2025 đã chính thức khai mạc sáng nay tại Nhà thi đấu Trường Đại học Thể dục Thể thao TP.HCM. Giải đấu quy tụ hơn 500 vận động viên đến từ 60 trường đại học, cao đẳng trên cả nước.</p>
+                    
+                    <h3>Khai mạc ấn tượng</h3>
+                    <p>Lễ khai mạc diễn ra với nhiều tiết mục văn nghệ đặc sắc và màn diễu hành của các đoàn vận động viên. Phát biểu tại lễ khai mạc, ông Nguyễn Đăng Khoa - đại diện nhà tài trợ KOHA - chúc các vận động viên thi đấu thành công và cống hiến những trận cầu đẹp mắt.</p>
+                    
+                    <h3>Các nội dung thi đấu</h3>
+                    <ul>
+                        <li>Đơn nam, đơn nữ</li>
+                        <li>Đôi nam, đôi nữ</li>
+                        <li>Đôi nam nữ</li>
+                        <li>Đồng đội nam, đồng đội nữ</li>
+                    </ul>
+                    
+                    <h3>Lịch thi đấu</h3>
+                    <p>Giải diễn ra từ ngày 8-15/05/2025. Vòng loại diễn ra trong 4 ngày đầu, tứ kết và bán kết vào ngày 13-14, chung kết vào ngày 15/05.</p>
+                    
+                    <h3>KOHA đồng hành</h3>
+                    <p>KOHA là nhà tài trợ chính cho giải đấu, trao tặng 30 cây vợt chuyên nghiệp cho các vận động viên xuất sắc nhất. Gian hàng của KOHA tại giải đấu cũng thu hút đông đảo sinh viên đến tham quan và trải nghiệm sản phẩm.</p>
+                `
+            },
+            10: {
+                title: "Victor ra mắt dòng giày mới P9200",
+                author: "Hoàng Long",
+                date: "05/05/2025",
+                category: "Sản phẩm",
+                image: "images/news/products/victor-shoes-2025.jpg",
+                content: `
+                    <p>Thương hiệu Victor vừa chính thức trình làng dòng giày cầu lông mới P9200 với nhiều cải tiến vượt trội về công nghệ và thiết kế. Sản phẩm đã có mặt tại hệ thống cửa hàng KOHA.</p>
+                    
+                    <h3>Công nghệ nổi bật</h3>
+                    <p>Giày Victor P9200 được trang bị công nghệ "EnergyMax 3.0" - đế giày cao cấp giúp tăng khả năng hấp thụ lực và trả lại năng lượng tốt hơn 15% so với thế hệ trước. Đệm giày sử dụng công nghệ "Memory Foam" ôm sát bàn chân, tạo cảm giác thoải mái tối đa.</p>
+                    
+                    <h3>Thiết kế</h3>
+                    <p>P9200 có thiết kế thể thao, năng động với hai tông màu chủ đạo là xanh dương - trắng. Phần thân giày được làm từ chất liệu lưới thoáng khí kết hợp với da tổng hợp cao cấp, đảm bảo độ bền và khả năng thoát nhiệt tốt.</p>
+                    
+                    <h3>Giá bán</h3>
+                    <p>Giày Victor P9200 chính hãng được bán tại KOHA với giá 2.150.000đ. Khách hàng mua giày trong tháng 5 sẽ được tặng 1 đôi vớ Victor chính hãng và voucher giảm 10% cho lần mua tiếp theo.</p>
+                    
+                    <h3>Đánh giá từ chuyên gia</h3>
+                    <p>Các chuyên gia đánh giá cao độ bám sân và khả năng chống trơn trượt của P9200, phù hợp với mọi đối tượng từ người chơi phong trào đến vận động viên chuyên nghiệp.</p>
+                `
+            },
+            11: {
+                title: "Bí quyết thi đấu tự tin trong các giải đấu",
+                author: "Quốc Huy",
+                date: "02/05/2025",
+                category: "Kinh nghiệm",
+                image: "images/news/techniques/footwork.jpg",
+                content: `
+                    <p>Thi đấu tự tin là yếu tố quan trọng giúp bạn phát huy tối đa khả năng và giành chiến thắng trong các giải đấu. Dưới đây là những bí quyết từ các VĐV chuyên nghiệp.</p>
+                    
+                    <h3>1. Chuẩn bị kỹ lưỡng</h3>
+                    <p>Chuẩn bị tốt về thể lực, kỹ thuật và chiến thuật sẽ giúp bạn tự tin hơn khi bước vào trận đấu. Hãy tập luyện chăm chỉ và có kế hoạch cụ thể trước giải.</p>
+                    
+                    <h3>2. Làm quen với sân đấu</h3>
+                    <p>Đến sớm để làm quen với mặt sân, ánh sáng, không khí. Điều này giúp bạn thích nghi nhanh hơn và tránh bỡ ngỡ khi vào trận.</p>
+                    
+                    <h3>3. Khởi động đúng cách</h3>
+                    <p>Khởi động kỹ không chỉ giúp tránh chấn thương mà còn giúp bạn "vào guồng" nhanh hơn. Dành ít nhất 20 phút để khởi động toàn diện trước trận.</p>
+                    
+                    <h3>4. Tâm lý vững vàng</h3>
+                    <p>Hít thở sâu, giữ bình tĩnh trước và trong trận đấu. Đừng để áp lực từ khán giả hay đối thủ ảnh hưởng đến bạn. Tập trung vào từng pha cầu, từng điểm số.</p>
+                    
+                    <h3>5. Ăn uống và nghỉ ngơi hợp lý</h3>
+                    <p>Trước giải 1-2 ngày, ăn uống đủ chất, ngủ đủ giấc. Trong ngày thi đấu, ăn nhẹ trước trận 2 giờ và bổ sung nước, năng lượng kịp thời giữa các trận.</p>
+                    
+                    <h3>6. Trang bị đầy đủ</h3>
+                    <p>Chuẩn bị ít nhất 2 cây vợt, giày dự phòng, khăn, nước uống, đồ ăn nhẹ. Đến cửa hàng KOHA để được tư vấn chọn trang bị phù hợp cho giải đấu.</p>
+                    
+                    <h3>7. Tinh thần đồng đội</h3>
+                    <p>Nếu thi đấu đồng đội, hãy động viên, hỗ trợ nhau. Tinh thần đồng đội tốt sẽ giúp cả đội thi đấu thăng hoa hơn.</p>
+                `
+            }
+        };
+
+        // DOM Elements
+        const newsModal = document.getElementById('newsModal');
+        const closeNewsModalBtn = document.getElementById('closeNewsModalBtn');
+        const backToNewsBtn = document.getElementById('backToNewsBtn');
+        const overlay = document.getElementById('overlay');
+        
+        // Modal elements
+        const modalNewsTitle = document.getElementById('modalNewsTitle');
+        const modalNewsAuthor = document.getElementById('modalNewsAuthor');
+        const modalNewsDate = document.getElementById('modalNewsDate');
+        const modalNewsCategory = document.getElementById('modalNewsCategory');
+        const modalNewsImage = document.getElementById('modalNewsImage');
+        const modalNewsContent = document.getElementById('modalNewsContent');
+
+        // Hàm mở modal tin tức
+        function openNewsModal(id) {
+            const news = newsData[id];
+            if (!news) return;
+            
+            modalNewsTitle.textContent = news.title;
+            modalNewsAuthor.innerHTML = `<i class="fas fa-user"></i> ${news.author}`;
+            modalNewsDate.innerHTML = `<i class="far fa-clock"></i> ${news.date}`;
+            modalNewsCategory.innerHTML = `<i class="fas fa-tag"></i> ${news.category}`;
+            modalNewsImage.src = news.image;
+            modalNewsImage.alt = news.title;
+            modalNewsContent.innerHTML = news.content;
+            
+            newsModal.classList.add('show');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Hàm đóng modal tin tức
+        function closeNewsModal() {
+            newsModal.classList.remove('show');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Event listeners
+        closeNewsModalBtn.addEventListener('click', closeNewsModal);
+        backToNewsBtn.addEventListener('click', closeNewsModal);
+        
+        // Đóng modal khi click overlay
+        overlay.addEventListener('click', () => {
+            closeNewsModal();
+            // Đóng các modal khác nếu có
+            if (cartSidebar) cartSidebar.classList.remove('open');
+            if (paymentModal) paymentModal.classList.add('hidden');
+            if (productModal) productModal.classList.remove('show');
+        });
+
+        // Export hàm ra global
+        window.openNewsModal = openNewsModal;
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOHA Rackets | Phụ kiện</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS chung -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS riêng cho trang phụ kiện */
+        .page-header {
+            background: linear-gradient(135deg, var(--deep-black) 0%, var(--charcoal) 100%);
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header h1 i {
+            color: var(--leaf);
+            margin-right: 10px;
+        }
+
+        .page-header p {
+            color: var(--soft-green);
+            font-size: 1.1rem;
+        }
+
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 2rem 5%;
+            background: white;
+            border-bottom: 2px solid var(--soft-green);
+        }
+
+        .category-btn {
+            padding: 0.8rem 2rem;
+            border: 2px solid var(--forest);
+            background: transparent;
+            color: var(--forest);
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            background: var(--forest);
+            color: white;
+            border-color: var(--forest);
+        }
+
+        .accessories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            padding: 3rem 5%;
+            background: white;
+        }
+
+        .accessory-card {
+            background: var(--pure-white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(28, 60, 30, 0.1);
+            transition: 0.3s;
+            border: 1px solid var(--soft-green);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .accessory-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(44, 95, 45, 0.2);
+            border-color: var(--leaf);
+        }
+
+        .accessory-img {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            background: #e7f3e5;
+        }
+
+        .accessory-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .accessory-card:hover .accessory-img img {
+            transform: scale(1.1);
+        }
+
+        .accessory-img::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(44, 95, 45, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .accessory-card:hover .accessory-img::after {
+            opacity: 1;
+        }
+
+        .accessory-category {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--deep-black);
+            color: var(--soft-green);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            border: 1px solid var(--leaf);
+            z-index: 2;
+        }
+
+        .accessory-info {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .accessory-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--deep-black);
+        }
+
+        .accessory-brand {
+            color: var(--forest);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .accessory-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--charcoal);
+            margin: 0.5rem 0;
+        }
+
+        .accessory-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .accessory-spec-tag {
+            background: var(--soft-green);
+            color: var(--forest);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .accessory-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .add-to-cart-accessory {
+            flex: 1;
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 10;
+            position: relative;
+        }
+
+        .add-to-cart-accessory:hover {
+            background: var(--leaf);
+            transform: scale(1.02);
+        }
+
+        /* ACCESSORY MODAL - Chi tiết sản phẩm */
+        .accessory-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .accessory-modal.show {
+            display: flex;
+        }
+
+        .accessory-modal-content {
+            background: var(--pure-white);
+            border-radius: 30px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 2rem;
+            border: 3px solid var(--leaf);
+            animation: modalFadeIn 0.3s;
+        }
+
+        .accessory-modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--charcoal);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .accessory-modal-close:hover {
+            background: var(--smoke);
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        .accessory-modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .accessory-modal-image {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 400px;
+        }
+
+        .accessory-modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .accessory-modal-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--deep-black);
+            color: var(--soft-green);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 1px solid var(--leaf);
+        }
+
+        .accessory-modal-info {
+            padding: 1rem 0;
+        }
+
+        .accessory-modal-info h2 {
+            font-size: 2rem;
+            color: var(--deep-black);
+            margin-bottom: 0.5rem;
+        }
+
+        .accessory-modal-brand {
+            color: var(--forest);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .accessory-modal-desc {
+            color: #4a6b4a;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .accessory-modal-price {
+            background: var(--soft-green);
+            padding: 1.2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accessory-price-label {
+            font-size: 1.1rem;
+            color: var(--deep-black);
+        }
+
+        .accessory-price-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        /* Thông số chi tiết theo từng loại */
+        .accessory-details-section {
+            margin-bottom: 2rem;
+        }
+
+        .accessory-details-section h3 {
+            font-size: 1.3rem;
+            color: var(--deep-black);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .accessory-details-section h3 i {
+            color: var(--leaf);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            background: var(--smoke);
+            padding: 1.5rem;
+            border-radius: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #4a6b4a;
+            margin-bottom: 0.3rem;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--deep-black);
+            font-size: 1rem;
+        }
+
+        /* Size chart cho giày và quần áo */
+        .size-chart {
+            margin-top: 1rem;
+        }
+
+        .size-chart h4 {
+            font-size: 1.1rem;
+            color: var(--deep-black);
+            margin-bottom: 0.5rem;
+        }
+
+        .size-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .size-table th {
+            background: var(--forest);
+            color: white;
+            padding: 0.5rem;
+            font-weight: 600;
+        }
+
+        .size-table td {
+            padding: 0.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--soft-green);
+        }
+
+        .size-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Size selection */
+        .size-selector {
+            margin: 1.5rem 0;
+        }
+
+        .size-selector h4 {
+            font-size: 1.1rem;
+            color: var(--deep-black);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .size-selector h4 i {
+            color: var(--leaf);
+        }
+
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .size-option {
+            min-width: 50px;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--smoke);
+            background: white;
+            color: var(--deep-black);
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .size-option:hover {
+            border-color: var(--leaf);
+            transform: scale(1.05);
+        }
+
+        .size-option.selected {
+            background: var(--forest);
+            color: white;
+            border-color: var(--forest);
+        }
+
+        .color-selector {
+            margin: 1.5rem 0;
+        }
+
+        .color-selector h4 {
+            font-size: 1.1rem;
+            color: var(--deep-black);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .color-option {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--smoke);
+            background: white;
+            color: var(--deep-black);
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .color-option:hover {
+            border-color: var(--leaf);
+            transform: scale(1.05);
+        }
+
+        .color-option.selected {
+            background: var(--forest);
+            color: white;
+            border-color: var(--forest);
+        }
+
+        .quantity-selector {
+            margin: 1.5rem 0;
+        }
+
+        .quantity-selector h4 {
+            font-size: 1.1rem;
+            color: var(--deep-black);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            max-width: 150px;
+        }
+
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--smoke);
+            background: white;
+            color: var(--deep-black);
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: var(--leaf);
+            color: white;
+            border-color: var(--leaf);
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid var(--smoke);
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .selection-error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .selection-error.show {
+            display: block;
+        }
+
+        .accessory-modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .add-to-cart-modal {
+            flex: 1;
+            background: var(--forest);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-to-cart-modal:hover:not(:disabled) {
+            background: var(--leaf);
+            transform: scale(1.02);
+        }
+
+        .add-to-cart-modal:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .accessory-modal-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .accessory-modal-image {
+                height: 300px;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <nav class="navbar">
+        <div class="logo">
+            <h1>KOHA<span>.</span></h1>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Trang chủ</a>
+            <a href="products.html">Vợt</a>
+            <a href="accessories.html" class="active">Phụ kiện</a>
+            <a href="news.html">Tin tức</a>
+            <div class="cart-icon" id="openCartBtn">
+                <i class="fas fa-bag-shopping"></i>
+                <span id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h1><i class="fas fa-tools"></i> Phụ kiện cầu lông</h1>
+        <p>Đầy đủ phụ kiện chính hãng cho đam mê cầu lông của bạn</p>
+    </div>
+
+    <!-- CATEGORY TABS -->
+    <div class="category-tabs">
+        <button class="category-btn active" data-category="all">Tất cả</button>
+        <button class="category-btn" data-category="shoes">Giày</button>
+        <button class="category-btn" data-category="clothes">Quần áo</button>
+        <button class="category-btn" data-category="bags">Bao vợt</button>
+        <button class="category-btn" data-category="strings">Cước</button>
+        <button class="category-btn" data-category="grips">Băng cán</button>
+        <button class="category-btn" data-category="others">Khác</button>
+    </div>
+
+    <!-- ACCESSORIES GRID -->
+    <div class="accessories-grid" id="accessoriesContainer"></div>
+
+    <!-- FOOTER -->
+    <footer class="contact-footer">
+        <div class="contact-info">
+            <h3>KOHA RACKETs</h3>
+            <p><i class="fas fa-map-pin"></i> Xuân Thành, Phổ Cường, Đức Phổ, Quảng Ngãi</p>
+            <p><i class="fas fa-phone-alt"></i> 0378075433</p>
+            <p><i class="fas fa-envelope"></i> ndangkhoa2005@gmail.com</p>
+            <p><i class="fas fa-clock"></i> 9:00 – 21:00 (cả T7, CN)</p>
+        </div>
+        <div class="social">
+            <h3>Kết nối xanh</h3>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </footer>
+    
+    <div class="copyright">
+        <span>© KOHA - Vườn ươm những tay vợt xanh 2025</span>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-basket-shopping"></i> Giỏ hàng</h3>
+            <button class="close-cart" id="closeCartBtn">&times;</button>
+        </div>
+        <ul class="cart-items" id="cartItemsList"></ul>
+        <div class="cart-total" id="cartTotal">0₫</div>
+        <button class="checkout-btn" id="checkoutBtn">THANH TOÁN <i class="fas fa-arrow-right"></i></button>
+    </aside>
+
+    <!-- ACCESSORY DETAIL MODAL -->
+    <div class="accessory-modal" id="accessoryModal">
+        <div class="accessory-modal-content">
+            <button class="accessory-modal-close" id="closeAccessoryModalBtn">&times;</button>
+            <div class="accessory-modal-grid">
+                <div class="accessory-modal-image">
+                    <img id="modalAccessoryImage" src="" alt="Accessory Image">
+                    <div class="accessory-modal-badge" id="modalAccessoryCategory"></div>
+                </div>
+                <div class="accessory-modal-info">
+                    <h2 id="modalAccessoryName"></h2>
+                    <div class="accessory-modal-brand" id="modalAccessoryBrand"></div>
+                    <p class="accessory-modal-desc" id="modalAccessoryDesc"></p>
+                    
+                    <div class="accessory-modal-price">
+                        <span class="accessory-price-label">Giá bán:</span>
+                        <span class="accessory-price-value" id="modalAccessoryPrice"></span>
+                    </div>
+
+                    <!-- Thông số chi tiết theo loại -->
+                    <div class="accessory-details-section" id="modalAccessoryDetails"></div>
+
+                    <!-- CHỌN SIZE / MÀU / SỐ LƯỢNG -->
+                    <div class="size-selector" id="sizeSelectorContainer" style="display: none;">
+                        <h4><i class="fas fa-ruler"></i> Chọn size / kích thước:</h4>
+                        <div class="size-options" id="sizeOptions"></div>
+                    </div>
+
+                    <div class="color-selector" id="colorSelectorContainer" style="display: none;">
+                        <h4><i class="fas fa-palette"></i> Chọn màu sắc:</h4>
+                        <div class="color-options" id="colorOptions"></div>
+                    </div>
+
+                    <div class="quantity-selector">
+                        <h4><i class="fas fa-cubes"></i> Số lượng:</h4>
+                        <div class="quantity-control">
+                            <button class="quantity-btn" id="decreaseQuantity" disabled>-</button>
+                            <input type="number" class="quantity-input" id="quantityInput" value="1" min="1" max="10" readonly>
+                            <button class="quantity-btn" id="increaseQuantity">+</button>
+                        </div>
+                    </div>
+
+                    <div class="selection-error" id="selectionError">
+                        Vui lòng chọn đầy đủ thông tin
+                    </div>
+
+                    <div class="accessory-modal-actions">
+                        <button class="add-to-cart-modal" id="modalAddToCartAccessory" disabled>
+                            <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div class="payment-modal hidden" id="paymentModal">
+        <div class="payment-header">
+            <h2><i class="fas fa-credit-card"></i> Chọn ngân hàng</h2>
+        </div>
+        <div class="bank-list">
+            <div class="bank-option" data-bank="vietcombank">
+                <i class="fas fa-university"></i>
+                <span>Vietcombank</span>
+                <small>VCB</small>
+            </div>
+            <div class="bank-option" data-bank="techcombank">
+                <i class="fas fa-university"></i>
+                <span>Techcombank</span>
+                <small>TCB</small>
+            </div>
+            <div class="bank-option" data-bank="bidv">
+                <i class="fas fa-university"></i>
+                <span>BIDV</span>
+                <small>BIDV</small>
+            </div>
+            <div class="bank-option" data-bank="vietinbank">
+                <i class="fas fa-university"></i>
+                <span>VietinBank</span>
+                <small>CTG</small>
+            </div>
+            <div class="bank-option" data-bank="mbbank">
+                <i class="fas fa-university"></i>
+                <span>MB Bank</span>
+                <small>MBB</small>
+            </div>
+            <div class="bank-option" data-bank="vpbank">
+                <i class="fas fa-university"></i>
+                <span>VPBank</span>
+                <small>VPB</small>
+            </div>
+        </div>
+        <div class="payment-details">
+            <div class="detail-row">
+                <span class="detail-label">Số tài khoản:</span>
+                <span class="detail-value" id="accountNumber">3668132005</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chủ tài khoản:</span>
+                <span class="detail-value" id="accountName">NGUYEN DANG KHOA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Chi nhánh:</span>
+                <span class="detail-value" id="branch">Hội sở chính</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Nội dung:</span>
+                <span class="detail-value" id="transferContent">THANH TOAN KOHA</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Số tiền:</span>
+                <span class="detail-value total" id="paymentAmount">0₫</span>
+            </div>
+        </div>
+        <div class="payment-actions">
+            <button class="cancel-payment" id="cancelPayment">Hủy</button>
+            <button class="confirm-payment" id="confirmPayment" disabled>Xác nhận thanh toán</button>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div class="success-modal hidden" id="successModal">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2>Thanh toán thành công!</h2>
+        <p>Cảm ơn bạn đã mua sắm tại KOHA</p>
+        <div class="order-info">
+            <div><span>Mã đơn hàng:</span> <span class="order-number" id="orderNumber">#KOHA2025</span></div>
+            <div><span>Ngân hàng:</span> <span id="selectedBank">Vietcombank</span></div>
+            <div><span>Tổng tiền:</span> <span id="paidAmount">0₫</span></div>
+            <div><span>Thời gian:</span> <span id="paymentTime"></span></div>
+        </div>
+        <button class="close-success" id="closeSuccess">Tiếp tục mua sắm</button>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- CHỈ GIỮ LẠI SCRIPT.JS - KHÔNG CÓ SCRIPT RIÊNG -->
+    <script src="script.js"></script>
+</body>
+</html>
